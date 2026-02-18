@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body class="bg-img"> <!-- 🟡 Applies a background image using the "bg-img" class defined in CSS -->
+<head>
+  <meta charset="UTF-8"> <!-- 🟡 Specifies the character encoding for the document -->
+  <title>Budget History</title> <!-- 🟡 Sets the title of the webpage -->
+  <!--link for css file to connect-->
+  <link rel="stylesheet" href="displaybudget.css"> <!-- 🟡 Links an additional CSS file for styling -->
+</head>
+<body>
+  <div class="app-container"> <!-- 🟡 Main container for the application -->
+    <h2>Budget History</h2> <!-- 🟡 Heading for the page -->
+    
+    <!-- Button to redirect back to the input form -->
+    
+    <!-- Table to display the transaction history -->
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th> <!-- 🟡 Column header for "Day" -->
+          <th>Per Day</th> <!-- 🟡 Column header for "Per Day" -->
+          <th>Per Week</th> <!-- 🟡 Column header for "Per Week" -->
+          <th>Per Month</th> <!-- 🟡 Column header for "Per Month" -->
+        </tr>
+      </thead>
+      <tbody id="history">
+        <!-- Data will be injected here dynamically from display.php -->
+      </tbody>
+    </table>
+    <a href="BudgetTracker.html"><button>Back to Form</button></a> <!-- 🟡 Button to navigate back to the Budget Tracker form -->
+  </div>
+
+  <script>
+    //JavaScript
+    fetch('displaybudget.php') 
+      // 🟡 Sends a GET request to the 'displaybudget.php' file to fetch data dynamically
+      .then(response => response.text()) 
+      // 🟡 Converts the response from the server into plain text
+      .then(data => {
+        document.getElementById('history').innerHTML = data; 
+        // 🟡 Injects the fetched data into the <tbody> element with the ID 'history'
+      })
+      .catch(error => {
+        console.error('Error fetching data:', error); 
+        // 🟡 Logs any errors that occur during the fetch process to the console
+      });
+  </script> <!-- 🟡 End of the JavaScript section -->
+</body> <!-- 🟡 End of the body section -->
+</html> <!-- 🟡 End of the HTML document -->

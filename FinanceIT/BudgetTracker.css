@@ -1,0 +1,142 @@
+* {
+  box-sizing: border-box;
+  color: rgb(238, 255, 0);
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+
+.bg-img {
+  background-image: url('busi.jpg');
+  background-size: 120%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+body {
+  background: black;
+  padding: 20px;
+}
+
+.app-container {
+  max-width: 600px; /* Sets a maximum width for the container */
+  height: 550px;;
+  background: transparent; /* Sets the background color of the container */
+  margin: auto; /* Centers the container horizontally */
+  padding: 20px; /* Adds padding inside the container */
+  border-radius: 10px; /* Rounds the corners of the container */
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); /* Adds a subtle shadow around the container */
+}
+
+h2 {
+  text-align: center;
+  font-size: 50px; /* Added to match */
+  margin-bottom: 20px; /* Added spacing */
+}
+
+.balance {
+  font-size: 28px;
+  text-align: center;
+  margin: 20px 0;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 15px;
+}
+
+.input-group label {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.input-group input,
+.input-group select {
+  padding: 10px; /* Adds padding inside the input and select elements */
+  font-size: 20px; /* Sets the font size for the text inside the input and select elements */
+  border: none; /* Removes the default border */
+  border-radius: 4px; /* Rounds the corners of the input and select elements */
+  background-color: transparent; /* Makes the background transparent */
+  outline: none; /* Removes the default focus outline */
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); /* Adds a subtle glow effect */
+}
+
+/* Add styles for when the input or select is focused */
+.input-group input:focus,
+.input-group select:focus {
+  background-color: transparent; /* Keeps the background transparent when focused */
+  box-shadow: 500px rgba(255, 255, 255, 0.8); /* Enhances the glow effect on focus */
+ 
+}
+
+/* 🟡 Separate the option styling */
+.input-group select option {
+  background-color: transparent; /* Transparent background */
+  color: rgb(0, 0, 0); /* Yellow text */
+}
+
+/* Remove underline from all anchor tags */
+a {
+  text-decoration: none; /* Ensures no underline for links */
+}
+
+button, .nav-button {
+  height: 45px;
+  padding: 10px 20px;
+  background-color: transparent;
+  
+  border: none;
+  font-size: 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+  width: 300px;
+  max-width: 100%;
+  text-align: center;
+  text-decoration: none; /* Ensures no underline for buttons */
+}
+
+/* Navigation Buttons */
+.button-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.nav-button:hover, button:hover {
+  background-color: rgb(28, 27, 27); /* Change to a lighter blue on hover */
+}
+
+
+.sidetextleft, .sidetextright {
+  position: absolute; /* Take them out of normal flow */
+  top: 50%; /* Center vertically */
+  transform: translateY(-50%); /* Adjust vertical centering */
+  width: 150px; /* Width of the side texts */
+  text-align: justify; /* Justifies the text */
+  font-size: 29px;
+  background: rgba(0, 0, 0, 0.5); /* Optional: transparent black background */
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* Specific position for left side */
+.sidetextleft {
+  left: 20px; /* Distance from the left edge */
+  text-align: left;
+}
+
+/* Specific position for right side */
+.sidetextright {
+  right: 20px; /* Distance from the right edge */
+  text-align: left;
+}
+
+#message {
+  text-align: center;
+  font-size: 18px;
+  margin-top: 20px;
+  
+}

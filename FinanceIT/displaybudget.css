@@ -1,0 +1,80 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    color: rgb(238, 255, 0); /* Sets the default text color */
+  }
+  
+  .bg-img {
+    background-image: url('busi.jpg');
+    background-size: cover;       /* makes background stretch to fill */
+    background-repeat: no-repeat; /* avoids repeating the image */
+    background-position: center;  /* centers the image */
+
+  }
+  
+  body {
+  
+  }
+  
+  .app-container {
+    max-width: 500px;
+   font-size: 25px;
+    background: transparent;
+    height: 550px;
+    margin: auto;
+    border-radius: 10px;
+    text-align: center; /* Centers the text inside the container */
+  }
+  
+  h2 {
+    text-align: center;
+    font-size: 55px; /* Sets the font size */
+  }
+  
+  button {
+  padding: 10px;
+  background-color: transparent;
+  border: none;
+  font-size: 30px;
+  cursor: pointer;
+  width: 200px; /* Sets a fixed width for the button */
+  margin: 15px auto; /* Centers the button horizontally and adds spacing above */
+  border-radius: 5px;
+  display: block; /* Ensures the button behaves like a block element */
+  text-align: center; /* Centers the text inside the button */
+  text-decoration: none;;
+}
+a {
+  text-decoration: none;;
+}
+
+button:hover {
+  background-color: rgb(28, 27, 27); /* Changes the background color when hovering */
+}
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  
+  th, td {
+    padding: 15px 30px; /* Adjusts the spacing inside table cells (top-bottom: 15px, left-right: 20px) */
+    text-align: center;
+    vertical-align: middle; /* Centers the text vertically */
+  }
+  
+  th {
+    background-color: transparent;
+   
+  }
+  
+  tr:nth-child(even) {
+   
+  }
+  
+  tr:nth-child(odd) {
+   
+  }
+  td {
+   
+  }

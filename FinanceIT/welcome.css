@@ -1,0 +1,74 @@
+/* Wrapper */
+.wrapper {
+  padding: 20px; /* Adds padding around the main content */
+}
+
+* {
+    color: rgb(238, 255, 0);
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    text-align: center;
+}
+.bg-img {
+    background-image: url('busi.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+/* Header Section */
+.header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px; /* Adds spacing below the header section */
+}
+
+/* Header Titles */
+.header-titles {
+  text-align: center;
+  margin-bottom: 20px; /* Adds spacing below the titles */
+}
+
+.header-titles h1 {
+  
+font-size: 100px;
+  margin-bottom: 10px; /* Adds spacing below the main heading */
+}
+
+.header-titles h2 {
+ font-size: 110px;;
+  font-size: 30px; /* Sets the font size for the subheading */
+  margin-bottom: 15px; /* Adds spacing below the subheading */
+}
+
+.header-titles p {
+ font-size: 30px;
+  line-height: 1.6; /* Improves readability with proper line height */
+  margin-bottom: 20px; /* Adds spacing below the paragraph */
+}
+
+/* Navigation Tabs */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 20px; /* Adds spacing between the navigation links */
+  margin-top: 20px; /* Adds spacing above the tabs */
+}
+
+.tabs a {
+  height: 25px; /* Sets the height of the link */
+  padding: 10px 20px; /* Adds padding inside the link */
+  background-color: transparent; /* Makes the background transparent */
+  border-radius: 5px; /* Rounds the corners of the link */
+  cursor: pointer; /* Changes the cursor to a pointer when hovering */
+  display: inline-block; /* Ensures the link behaves like a button */
+  text-align: center; /* Centers the text inside the link */
+  text-decoration: none; /* Removes the underline from the link */
+  transition: all 0.3s ease; /* Smooth transition for hover effects */
+  font-size: 20px;
+}
+
+.tabs a:hover {
+  background-color: yellow; /* Changes the background color on hover */
+  background-color: rgb(28, 27, 27); /* Change to a lighter blue on hover */
+ 
+}

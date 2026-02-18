@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"> <!-- 🟡 Declares the document type and specifies the language as English -->
+  <body class="bg-img"> <!-- 🟡 Applies a background image using the "bg-img" class defined in CSS -->
+<head>
+  <meta charset="UTF-8" /> <!-- 🟡 Specifies the character encoding for the document -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/> <!-- 🟡 Ensures the page is responsive on all devices -->
+  <title>Expense Tracker</title> <!-- 🟡 Sets the title of the webpage -->
+  <link rel="stylesheet" href="ExpenseTracker.css" /> <!-- 🟡 Links an additional CSS file for styling -->
+</head>
+<body>
+  
+  <div class="app-container"> <!-- 🟡 Main container for the application -->
+    <h2>Expense Tracker</h2> <!-- 🟡 Heading for the page -->
+
+    <form id="expenseForm"> <!-- 🟡 Form for adding expenses -->
+      
+      <div class="input-group"> <!-- 🟡 Input group for entering expense description -->
+        <label for="item">Expense Description:</label> <!-- 🟡 Label for the expense description input -->
+        <input type="text" id="item" name="item" required /> <!-- 🟡 Input field for entering the expense description -->
+      </div>
+
+      <div class="input-group"> <!-- 🟡 Input group for entering expense amount -->
+        <label for="amount">Price:</label> <!-- 🟡 Label for the expense amount input -->
+        <input type="number" id="amount" name="amount" required step="0.01" /> <!-- 🟡 Input field for entering the expense amount -->
+      </div>
+
+      <div class="input-group"> <!-- 🟡 Input group for entering the date -->
+        <label for="date">Date:</label> <!-- 🟡 Label for the date input -->
+        <input type="date" id="date" name="date" required /> <!-- 🟡 Input field for selecting the date -->
+      </div>
+
+      <button type="submit">Add Expense</button> <!-- 🟡 Button to submit the form -->
+      <p id="message"></p> <!-- 🟡 Placeholder for displaying success or error messages -->
+    </form>
+   
+    <div class="button-row"> <!-- 🟡 Container for navigation buttons -->
+      <a href="showexpense.html" class="nav-button">View Expense History</a> <!-- 🟡 Button to view the Expense History -->
+    </div>
+  </div>
+</div>
+
+
+<div class="sidetextleft">
+  <p>"Beware of little expenses. A small leak will sink a great ship"<br>- Benjamin Franklin</p>
+</div>
+<div class="sidetextright">
+  <p>"It’s more important to grow your income than cut your expenses"<br>-Robert Kiyosaki</p>
+</div>
+
+
+<!-- JavaScript Section-->
+<script>
+  document.getElementById('expenseForm').addEventListener('submit', function (event) { 
+    // 🟡 Adds an event listener to the form to handle the submit event
+    event.preventDefault();  // 🟡 Prevents the default form submission behavior
+
+    const formData = new FormData(this); 
+    // 🟡 Collects the form data into a FormData object for submission
+
+    fetch('saveexpenses.php', { 
+      // 🟡 Sends a POST request to the 'saveexpenses.php' file to save the expense data
+      method: 'POST',
+      body: formData
+    })
+    .then(response => response.text()) 
+    // 🟡 Converts the server's response into plain text
+    .then(data => {
+      const messageDiv = document.getElementById('message'); 
+      // 🟡 Selects the message placeholder to display feedback
+      messageDiv.textContent = data;  
+      // 🟡 Displays the success or error message from the server
+      messageDiv.style.color = data.includes("successfully") ? 'green' : 'red';  
+      // 🟡 Sets the message color to green for success or red for error
+    })
+    .catch(error => {
+      console.error('Error:', error); 
+      // 🟡 Logs any errors that occur during the fetch process
+    });
+  });
+</script>
+  
+</body>
+</html>

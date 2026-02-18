@@ -1,0 +1,155 @@
+/* General Wrapper */
+.wrapper {
+  padding-left: 1in;
+  padding-right: 1in;
+}
+
+*{
+  color: white;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+}
+/* Base Styles */
+body {
+ 
+  margin: 0;
+}
+
+.bg-img {
+  background-image: url('busi.jpg');
+  background-size: cover; /* Adjusted for better fit */
+  background-repeat: no-repeat;
+  background-position: center;
+}
+/* Headings */
+h1 {
+  
+  text-align: left;
+  font-size: 60px;
+  text-transform: uppercase;
+  margin: 0 0 20px 0;
+}
+
+h2, h3 {
+
+  margin-bottom: 15px;
+}
+
+h2 {
+  font-size: 40px;
+}
+
+h3 {
+  font-size: 35px;
+  margin-bottom: 10px;
+}
+
+h3:hover {
+  color: rgb(238, 255, 0);
+  transition: color 0.3s ease;
+}
+
+/* Paragraphs */
+p {
+  text-align: justify;
+  text-indent: 40px;
+  line-height: 1.6;
+  font-size: 25px;
+  margin: 20px 0;
+}
+
+/* Lists */
+ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+#habits li {
+  color: #ffffff;
+  font-size: 25px;
+  margin: 0 0 10px 20px;
+}
+
+/* Header Section */
+.header-section {
+  margin-bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.header-titles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-titles h1 {
+  font-size: 65px;
+  text-align: left;
+  flex: 1;
+  margin-left: -50px;
+}
+
+.header-titles h2 {
+  font-size: 40px;
+  color: rgb(195, 159, 159);
+  margin-left: -40px;
+}
+
+.header-titles p {
+  font-size: 20px;
+  color: rgb(238, 255, 0);
+  margin-top: 10px;
+  margin-left: auto;
+  margin: right -50px; ;
+  
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.header-text {
+  flex: 1;
+  min-width: 250px;
+}
+
+.header-text h2 {
+  margin-bottom: 10px;
+  line-height: 2.5;
+}
+
+.shelby6 {
+  width: 100%;
+  max-width: 490px;
+  margin-top: 20px;
+  height: auto;
+}
+
+/* Navigation Tabs */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 40px 0;
+}
+
+.tabs a {
+  
+  text-decoration: none;
+  font-size: 25px;
+  transition: all 0.3s ease;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.tabs a:hover {
+  background-color: #ffffff;
+  color: black;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
