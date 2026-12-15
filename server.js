@@ -79,6 +79,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 const PORT = Number(process.env.PORT || 3000);
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`FinanceIT server listening on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`FinanceIT server listening on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = server;

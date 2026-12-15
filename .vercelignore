@@ -4,5 +4,4 @@
 !.env.example
 Dockerfile
 .dockerignore
-server.js
 README.md
