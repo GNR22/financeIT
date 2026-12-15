@@ -6,3 +6,5 @@
 # Node & deployment artifacts
 node_modules/
 .vercel/
+
+.vercel
