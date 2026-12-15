@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+FinanceIT/PHP
+FinanceIT/ASSETS copy
+FinanceIT/*.txt
+*.txt
+Dockerfile
+.dockerignore
+server.js
+README.md

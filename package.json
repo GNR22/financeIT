@@ -1,0 +1,15 @@
+{
+  "name": "financeit",
+  "version": "1.0.0",
+  "description": "FinanceIT Budget & Expense Tracker running on Node.js / Vercel Serverless + Supabase PostgreSQL",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

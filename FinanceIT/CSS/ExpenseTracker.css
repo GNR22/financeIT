@@ -13,7 +13,7 @@ body {
 
 /* Background Image */
 .bg-img {
-  background-image: url('busi.jpg'); /* Applies a background image */
+  background-image: url('../ASSETS/busi.jpg'); /* Applies a background image */
   background-size: cover; /* Makes the background stretch to fill the container */
   background-repeat: no-repeat; /* Prevents the background image from repeating */
   background-position: center; /* Centers the background image */

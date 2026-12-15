@@ -1,70 +1,180 @@
-# FinanceIT — Budget & Expense Tracker (first project)
+# FinanceIT — Budget & Expense Tracker
 
-A small PHP + HTML/CSS project to track budgets, allowances, and expenses. This repo contains the static HTML/CSS interface plus PHP scripts that save and display data to a MySQL database.
+A Budget & Expense Tracker web application powered by HTML/CSS/JavaScript, Node.js serverless/HTTP API routes, and Supabase PostgreSQL (originally built with PHP + MySQL).
 
-**Quick summary**
-- Language: HTML, CSS, PHP
-- Database: MySQL (database name used: `ryandb`)
-- Entry page: [FinanceIT/welcome.html](FinanceIT/welcome.html)
+## Project Structure
 
-**Prerequisites**
-- PHP (7.0+ recommended) and MySQL/MariaDB
-- Recommended: XAMPP or WAMP (bundles Apache + PHP + MySQL)
-
-**Database setup**
-1. Create the database `ryandb` by importing the SQL in [FinanceIT/DATABASE CREATION SCRIPT.txt](FinanceIT/DATABASE%20CREATION%20SCRIPT.txt).
-   - Using phpMyAdmin: open `http://localhost/phpmyadmin`, create or import the SQL file.
-   - Or using MySQL CLI (example):
-
-```bash
-# from a terminal (requires mysql in PATH)
-mysql -u root -p < "C:\Ryan Documents\CSC 106\FInanceIT Backup\FinanceIT\DATABASE CREATION SCRIPT.txt"
-```
-
-2. Default DB credentials used in the PHP files:
-   - Host: `localhost`
-   - User: `root`
-   - Password: (empty)
-   - Database: `ryandb`
-
-Files that contain database connection settings (edit these if you change credentials):
-- [FinanceIT/displaybudget.php](FinanceIT/displaybudget.php)
-- [FinanceIT/processbudget.php](FinanceIT/processbudget.php)
-- [FinanceIT/saveallowance.php](FinanceIT/saveallowance.php)
-- [FinanceIT/saveexpenses.php](FinanceIT/saveexpenses.php)
-- [FinanceIT/showexpense.php](FinanceIT/showexpense.php)
-
-**Run locally (two simple options)**
-
-Option A — XAMPP/WAMP (recommended for beginners):
-- Copy the `FinanceIT` folder into your webserver document root, e.g. `C:\xampp\htdocs\FinanceIT`.
-- Start Apache and MySQL from the XAMPP/WAMP control panel.
-- Import the database SQL (see Database setup).
-- Open in a browser: `http://localhost/FinanceIT/welcome.html` (or `Home.html`).
-
-Option B — PHP built-in server (requires separate MySQL server running):
-- Start MySQL (via XAMPP, service, or installed MySQL).
-- Open a terminal in the `FinanceIT` folder and run:
-
-```bash
-php -S localhost:8000
-```
-
-- Visit: `http://localhost:8000/welcome.html`
-
-Notes: PHP built-in server serves PHP files and will execute them, but you still need MySQL running for the app to save/read data.
-
-**Common issues & troubleshooting**
-- Forms not saving: ensure MySQL is running and the `ryandb` database exists.
-- If pages don't reflect HTML edits: clear browser cache or use `Ctrl+F5`.
-- To change DB credentials, edit the top of the PHP files listed above and restart Apache (if using XAMPP/WAMP).
-- For more tips, see [FinanceIT/useful commands.txt](FinanceIT/useful%20commands.txt).
-
-**Security note**
-This is a beginner project. Do not use `root` with empty password in production. Create a dedicated DB user with a strong password and update the PHP files.
-
-**Next steps you might want**
-- I can commit this README for you, or create a `.env`-style configuration file and update PHP files to load credentials from it—tell me which you prefer.
+- `api/` — Serverless / HTTP API routes (`saveallowance.js`, `displaybudget.js`, `saveexpenses.js`, `showexpense.js`, `health.js`)
+- `lib/` — Shared database pool & `.env` loader (`db.js`) and HTTP body/response helpers (`http.js`)
+- `FinanceIT/HTML/` — Frontend HTML pages:
+  - [welcome.html](FinanceIT/HTML/welcome.html) (entry page)
+  - [Home.html](FinanceIT/HTML/Home.html)
+  - [BudgetTracker.html](FinanceIT/HTML/BudgetTracker.html)
+  - [displaybudget.html](FinanceIT/HTML/displaybudget.html)
+  - [ExpenseTracker.html](FinanceIT/HTML/ExpenseTracker.html)
+  - [showexpense.html](FinanceIT/HTML/showexpense.html)
+- `FinanceIT/CSS/` — Stylesheets (`BudgetTracker.css`, `displaybudget.css`, `ExpenseTracker.css`, `Home.css`, `showexpense.css`, `welcome.css`)
+- `FinanceIT/ASSETS/` — Image assets (`busi.jpg`, `shelby6.webp`, etc.)
+- `server.js`, `Dockerfile`, `vercel.json`, `package.json` — Local Node server, Docker container, and Vercel deployment configuration
+- `.env` — Local environment variables for Supabase PostgreSQL connection (ignored by git)
 
 ---
-Created to help you run and understand your first project. Ask me to add screenshots or a short demo GIF if you want.
+
+## Quick Summary & Setup
+
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend / Runtime:** Node.js (`pg` / `node-postgres`), compatible with Vercel Serverless Functions & Docker
+- **Database:** PostgreSQL on Supabase (`public.budget` and `public.expenses`)
+
+### Prerequisites
+- Node.js 20+ (tested on Node 24)
+- Supabase PostgreSQL database with `public.budget` and `public.expenses` tables
+
+### Environment Variables (`.env`)
+Database credentials are stored in `.env` at the repository root using the Supabase Session Pooler (IPv4-compatible; do not commit `.env` to version control):
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-ap-southeast-1.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.baatwxibpsmxdjvmbkly
+DB_PASSWORD=[YOUR-DATABASE-PASSWORD]
+DB_SSLMODE=require
+DATABASE_URL=postgresql://postgres.baatwxibpsmxdjvmbkly:[YOUR-DATABASE-PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres?sslmode=require
+```
+
+### Run Locally (Node.js)
+```bash
+npm install
+npm start
+```
+Open `http://localhost:3000` (redirects to `/HTML/welcome.html`), and check DB health at `http://localhost:3000/api/health`.
+
+### Run with Docker
+```bash
+docker build -t financeit .
+docker run --rm -p 3000:3000 --env-file .env financeit
+```
+Open `http://localhost:3000`.
+
+### Deploy to Vercel
+1. Set the environment variables (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, `DATABASE_URL`) in **Vercel Project Settings -> Environment Variables**.
+2. Deploy with Vercel CLI (or connect the GitHub repo in Vercel):
+   ```bash
+   vercel --prod
+   ```
+`vercel.json` serves `FinanceIT/` as the static output directory, redirects `/` to `/HTML/welcome.html`, and runs `api/*.js` natively on Vercel's Node.js runtime.
+
+### Supabase PostgreSQL Schema
+```sql
+CREATE TABLE public.budget (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    perday NUMERIC(10,2) NOT NULL,
+    perweek NUMERIC(10,2) NOT NULL,
+    permonth NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE public.expenses (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    "Expenses" VARCHAR(255) NOT NULL,
+    "Price" NUMERIC(10,2) NOT NULL,
+    "Date" DATE NOT NULL
+);
+```
+
+---
+
+## Consolidated Project Documentation (`.txt` Files)
+
+All `.txt` files in this repository have been consolidated below.
+
+### 1. `MUST READ FIRST.txt`
+
+```text
+PROGRAMMING LANGUAGES USED
+-html 
+-css
+-php
+-javascript
+-MySQL
+
+Make sure you have downloaded XAMPP 
+IF YOU WANT TO USE THIS FOLDER IN A SYSTEM, PASTE THIS FOLDER IN XAMPP FOLDER --> HTDOCS CUZ MYSQL GAMIT NIMO ANI NA PROJECT. 
+
+Things to set up first in XAMPP
+-start apache 
+-start MySQL
+
+go to your browser and type "localhost/financeIT" or any html file. 
+
+SHORTLY I RECCOMMEND USING POSTGRESQL DATABASE MUCH MORE EFFICIENT.
+```
+
+---
+
+### 2. `DATABASE CREATION SCRIPT.txt` (Root & `FinanceIT/DATABASE CREATION SCRIPT.txt`)
+
+```sql
+IF YOU WANT TO CREATE THE DATABASE AGAIN IN MYSQL JUST COPY PASTE THIS. 
+CREATE DATABASE ryandb;
+
+
+-- Creates the 'budget' table with appropriate data types
+CREATE TABLE budget (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    perday DOUBLE(10,2) NOT NULL,
+    perweek DOUBLE(10,2) NOT NULL,
+    permonth DOUBLE(10,2) NOT NULL
+);
+
+
+
+-- Creates the 'expenses' table with appropriate data types
+CREATE TABLE expenses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    Expenses VARCHAR(255) NOT NULL,
+    Price DOUBLE(10,2) NOT NULL,
+    Date DATE NOT NULL
+);
+```
+
+> **Note for PostgreSQL / Supabase:** `INT AUTO_INCREMENT` and `DOUBLE(10,2)` are MySQL syntax and must be converted to PostgreSQL syntax (e.g., `SERIAL PRIMARY KEY` or `GENERATED ALWAYS AS IDENTITY`, and `NUMERIC(10,2)` or `DOUBLE PRECISION`) when creating these tables in Supabase.
+
+---
+
+### 3. `FinanceIT/useful commands.txt`
+
+#### SQL Reset & Sample Table Commands
+```sql
+DELETE FROM budget; 
+ALTER TABLE budget AUTO_INCREMENT = 1;
+CREATE TABLE car (id int, name VARCHAR(50), type VARCHAR(50), PRIMARY KEY (id));
+TRUNCATE TABLE your_table_name; = DELETE RECORDS AND RESETS AUTO INCREMENT TO DEFAULT which is 1
+```
+
+#### Browser Cache & Localhost Troubleshooting
+> If `localhost` in the browser doesn't update the HTML that you edited, quick fixes you can try:
+> - Press `Ctrl + F5` on the page (forces a hard refresh).
+> - Try clearing your browser cache manually (`Settings → Privacy → Clear browsing data → Cached images and files`).
+> - Rename your CSS file slightly (like `style.css` → `style2.css`) and update the HTML link — browsers always load new filenames freshly.
+> - Make sure you’re editing the right file inside your XAMPP `htdocs` folder (sometimes people edit another copy without realizing).
+
+---
+
+### 4. `FinanceIT/reference links.txt`
+
+Articles and resources referenced in the financial management guide (`Home.html`):
+- https://www.fscb.com/blog/7-money-management-tips-to-improve-your-finances
+- https://mymoneycoach.ca/budgeting/what-is-a-budget-planning-forecasting#:~:text=Budgeting%20is%20the%20process%20of,or%20would%20like%20to%20do.
+- https://www.investopedia.com/terms/s/savings.asp
+- https://www.bpi-aia.com.ph/en/about-us/articles/building-my-wealth/5-reasons-why-you-should-track-your-daily-expenses-and-how
+- https://www.bpi-aia.com.ph/en/about-us/articles/building-my-wealth/5-reasons-why-you-should-track-your-daily-expenses-and-how
+- https://www.dryrun.com/blog/why-should-i-care-about-paying-my-bills-on-time
+- https://www.prulifeuk.com.ph/en/explore-pulse/health-financial-wellness/healthy-habits-healthy-wallet-how-good-health-boosts-your-savings/
+
+---
+
+## Security Note
+- Never commit `.env` or real database credentials to GitHub.
+- Do not use `root` with an empty password in production.

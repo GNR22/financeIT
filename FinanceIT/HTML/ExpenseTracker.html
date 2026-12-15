@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"> <!-- 🟡 Declares the document type and specifies the language as English -->
-  <body class="bg-img"> <!-- 🟡 Applies a background image using the "bg-img" class defined in CSS -->
+<html lang="en">
 <head>
-  <meta charset="UTF-8" /> <!-- 🟡 Specifies the character encoding for the document -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/> <!-- 🟡 Ensures the page is responsive on all devices -->
-  <title>Expense Tracker</title> <!-- 🟡 Sets the title of the webpage -->
-  <link rel="stylesheet" href="ExpenseTracker.css" /> <!-- 🟡 Links an additional CSS file for styling -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="../CSS/ExpenseTracker.css" />
 </head>
-<body>
+<body class="bg-img">
   
   <div class="app-container"> <!-- 🟡 Main container for the application -->
     <h2>Expense Tracker</h2> <!-- 🟡 Heading for the page -->
@@ -37,7 +36,6 @@
       <a href="showexpense.html" class="nav-button">View Expense History</a> <!-- 🟡 Button to view the Expense History -->
     </div>
   </div>
-</div>
 
 
 <div class="sidetextleft">
@@ -57,24 +55,31 @@
     const formData = new FormData(this); 
     // 🟡 Collects the form data into a FormData object for submission
 
-    fetch('saveexpenses.php', { 
-      // 🟡 Sends a POST request to the 'saveexpenses.php' file to save the expense data
+    fetch('/api/saveexpenses', {
       method: 'POST',
-      body: formData
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams(formData)
     })
-    .then(response => response.text()) 
-    // 🟡 Converts the server's response into plain text
-    .then(data => {
-      const messageDiv = document.getElementById('message'); 
-      // 🟡 Selects the message placeholder to display feedback
-      messageDiv.textContent = data;  
-      // 🟡 Displays the success or error message from the server
-      messageDiv.style.color = data.includes("successfully") ? 'green' : 'red';  
-      // 🟡 Sets the message color to green for success or red for error
+    .then(async response => {
+      const text = await response.text();
+      return { ok: response.ok, text };
+    })
+    .then(({ ok, text }) => {
+      const messageDiv = document.getElementById('message');
+      const isSuccess = ok && text.includes('successfully');
+      messageDiv.textContent = text;
+      messageDiv.style.color = isSuccess ? 'green' : 'red';
+      if (isSuccess) {
+        document.getElementById('expenseForm').reset();
+      }
     })
     .catch(error => {
-      console.error('Error:', error); 
-      // 🟡 Logs any errors that occur during the fetch process
+      console.error('Error:', error);
+      const messageDiv = document.getElementById('message');
+      messageDiv.textContent = 'Something went wrong!';
+      messageDiv.style.color = 'red';
     });
   });
 </script>

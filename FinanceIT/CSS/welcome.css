@@ -9,7 +9,7 @@
     text-align: center;
 }
 .bg-img {
-    background-image: url('busi.jpg');
+    background-image: url('../ASSETS/busi.jpg');
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;

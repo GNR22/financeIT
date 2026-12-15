@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Tracker</title>
+  <link rel="stylesheet" href="../CSS/BudgetTracker.css" />
+</head>
+<body class="bg-img">
+  <div class="app-container">
+    <h2>Budget Tracker</h2>
+
+    <form id="transactionForm">
+      <div class="input-group">
+        <label for="amount">Budget:</label>
+        <input type="number" id="amount" name="amount" required min="0.01" step="0.01" />
+      </div>
+
+      <div class="input-group">
+        <label for="type">Select Type:</label>
+        <select id="type" name="frequency" required>
+          <option value="day">Per Day</option>
+          <option value="week">Per Week</option>
+          <option value="month">Per Month</option>
+        </select>
+      </div>
+
+      <button type="submit">Add Allowance</button>
+      <p id="message"></p>
+    </form>
+
+    <div class="button-row">
+      <a href="displaybudget.html" class="nav-button">View Budget History</a>
+      <a href="ExpenseTracker.html" class="nav-button">Expense Tracker</a>
+    </div>
+  </div>
+
+  <div class="sidetextleft">
+    <p>"Do not save what is left after spending, but spend what is left after saving."<br>- Warren Buffett</p>
+  </div>
+  <div class="sidetextright">
+    <p>"Save when you don't need it, and it'll be there for you when you do."<br>- Frank Sonnenberg</p>
+  </div>
+
+  <script>
+    document.getElementById('transactionForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const amount = parseFloat(document.getElementById('amount').value);
+      const frequency = document.getElementById('type').value;
+      const messageDiv = document.getElementById('message');
+
+      if (isNaN(amount) || amount <= 0) {
+        messageDiv.textContent = 'Please enter a valid positive amount.';
+        messageDiv.style.color = 'red';
+        return;
+      }
+
+      let perday = 0;
+      let perweek = 0;
+      let permonth = 0;
+
+      switch (frequency) {
+        case 'day':
+          perday = amount;
+          perweek = amount * 7;
+          permonth = amount * 30;
+          break;
+        case 'week':
+          perday = amount / 7;
+          perweek = amount;
+          permonth = amount * 4;
+          break;
+        case 'month':
+          perday = amount / 30;
+          perweek = amount / 4.33;
+          permonth = amount;
+          break;
+      }
+
+      fetch('/api/saveallowance', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `perday=${perday.toFixed(2)}&perweek=${perweek.toFixed(2)}&permonth=${permonth.toFixed(2)}`,
+      })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.text();
+        })
+        .then(data => {
+          const isSuccess = data.toLowerCase().includes('saved') || data.toLowerCase().includes('successfully');
+          messageDiv.textContent = data;
+          messageDiv.style.color = isSuccess ? 'green' : 'red';
+          if (isSuccess) {
+            document.getElementById('transactionForm').reset();
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          messageDiv.textContent = 'Something went wrong!';
+          messageDiv.style.color = 'red';
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-  <body class="bg-img"> <!-- 🟡 Applies a background image using the "bg-img" class defined in CSS -->
 <head>
-  <meta charset="UTF-8"> <!-- 🟡 Specifies the character encoding for the document -->
-  <title>Budget History</title> <!-- 🟡 Sets the title of the webpage -->
-  <!--link for css file to connect-->
-  <link rel="stylesheet" href="displaybudget.css"> <!-- 🟡 Links an additional CSS file for styling -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget History</title>
+  <link rel="stylesheet" href="../CSS/displaybudget.css" />
 </head>
-<body>
+<body class="bg-img">
   <div class="app-container"> <!-- 🟡 Main container for the application -->
     <h2>Budget History</h2> <!-- 🟡 Heading for the page -->
     
@@ -31,19 +30,21 @@
   </div>
 
   <script>
-    //JavaScript
-    fetch('displaybudget.php') 
-      // 🟡 Sends a GET request to the 'displaybudget.php' file to fetch data dynamically
-      .then(response => response.text()) 
-      // 🟡 Converts the response from the server into plain text
+    fetch('/api/displaybudget')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.text();
+      })
       .then(data => {
-        document.getElementById('history').innerHTML = data; 
-        // 🟡 Injects the fetched data into the <tbody> element with the ID 'history'
+        document.getElementById('history').innerHTML = data;
       })
       .catch(error => {
-        console.error('Error fetching data:', error); 
-        // 🟡 Logs any errors that occur during the fetch process to the console
+        console.error('Error fetching data:', error);
+        document.getElementById('history').innerHTML =
+          "<tr><td colspan='4'>Failed to load budget history.</td></tr>";
       });
-  </script> <!-- 🟡 End of the JavaScript section -->
+  </script>
 </body> <!-- 🟡 End of the body section -->
 </html> <!-- 🟡 End of the HTML document -->

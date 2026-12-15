@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Expense History</title>
+    <link rel="stylesheet" href="../CSS/showexpense.css" />
+  </head>
+  <body class="bg-img">
+
+    <h2 style="text-align:center;">Expense History</h2>
+
+    <table id="expenseTable">
+      <thead>
+        <tr>
+          <th>Expense Description</th>
+          <th>Price</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Rows will be populated by JavaScript -->
+      </tbody>
+    </table>
+
+    <a href="ExpenseTracker.html" class="nav-button">Add New Expense</a>
+    <a href="Home.html" class="nav-button">Manage your finances</a>
+
+    <script>
+      fetch('/api/showexpense')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          const tbody = document.querySelector('#expenseTable tbody');
+          let total = 0;
+
+          if (!Array.isArray(data) || data.length === 0) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 3;
+            cell.textContent = 'No expenses recorded.';
+            row.appendChild(cell);
+            tbody.appendChild(row);
+          } else {
+            data.forEach(item => {
+              const row = document.createElement('tr');
+
+              const descCell = document.createElement('td');
+              descCell.textContent = item.Expenses;
+
+              const priceNum = parseFloat(item.Price);
+              const priceCell = document.createElement('td');
+              priceCell.textContent = Number.isFinite(priceNum) ? priceNum.toFixed(2) : item.Price;
+
+              const dateCell = document.createElement('td');
+              dateCell.textContent = item.Date;
+
+              row.appendChild(descCell);
+              row.appendChild(priceCell);
+              row.appendChild(dateCell);
+              tbody.appendChild(row);
+
+              if (Number.isFinite(priceNum)) {
+                total += priceNum;
+              }
+            });
+
+            const totalRow = document.createElement('tr');
+
+            const totalLabelCell = document.createElement('td');
+            const totalLabelStrong = document.createElement('strong');
+            totalLabelStrong.textContent = 'Total';
+            totalLabelCell.appendChild(totalLabelStrong);
+
+            const totalValueCell = document.createElement('td');
+            const totalValueStrong = document.createElement('strong');
+            totalValueStrong.textContent = total.toFixed(2);
+            totalValueCell.appendChild(totalValueStrong);
+
+            const emptyCell = document.createElement('td');
+
+            totalRow.appendChild(totalLabelCell);
+            totalRow.appendChild(totalValueCell);
+            totalRow.appendChild(emptyCell);
+            tbody.appendChild(totalRow);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching expenses:', error);
+          const tbody = document.querySelector('#expenseTable tbody');
+          tbody.innerHTML = '<tr><td colspan="3">Failed to load expenses.</td></tr>';
+        });
+    </script>
+
+  </body>
+</html>

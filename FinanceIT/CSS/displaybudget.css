@@ -5,7 +5,7 @@
   }
   
   .bg-img {
-    background-image: url('busi.jpg');
+    background-image: url('../ASSETS/busi.jpg');
     background-size: cover;       /* makes background stretch to fill */
     background-repeat: no-repeat; /* avoids repeating the image */
     background-position: center;  /* centers the image */

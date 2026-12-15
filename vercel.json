@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": null,
+  "outputDirectory": "FinanceIT",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/HTML/welcome.html",
+      "permanent": false
+    }
+  ]
+}

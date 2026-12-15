@@ -1,0 +1,8 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Node & deployment artifacts
+node_modules/
+.vercel/
