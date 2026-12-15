@@ -85,15 +85,15 @@
         },
         body: `perday=${perday.toFixed(2)}&perweek=${perweek.toFixed(2)}&permonth=${permonth.toFixed(2)}`,
       })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-          }
-          return response.text();
+        .then(async response => {
+          const text = await response.text();
+          return { ok: response.ok, text };
         })
-        .then(data => {
-          const isSuccess = data.toLowerCase().includes('saved') || data.toLowerCase().includes('successfully');
-          messageDiv.textContent = data;
+        .then(({ ok, text }) => {
+          const isSuccess =
+            ok &&
+            (text.toLowerCase().includes('saved') || text.toLowerCase().includes('successfully'));
+          messageDiv.textContent = text;
           messageDiv.style.color = isSuccess ? 'green' : 'red';
           if (isSuccess) {
             document.getElementById('transactionForm').reset();
