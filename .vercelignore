@@ -1,10 +1,7 @@
 .git
 .env
 .env.*
-FinanceIT/PHP
-FinanceIT/ASSETS copy
-FinanceIT/*.txt
-*.txt
+!.env.example
 Dockerfile
 .dockerignore
 server.js
