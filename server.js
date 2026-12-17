@@ -1,7 +1,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { DatabaseConnection, loadLocalEnv } = require('./src/patterns/DatabaseConnection');
+const { loadLocalEnv, closePool } = require('./lib/db');
 
 loadLocalEnv();
 
@@ -92,7 +92,7 @@ async function shutdown(signal) {
   console.log(`Received ${signal}. Closing FinanceIT server gracefully...`);
   server.close(async () => {
     try {
-      await DatabaseConnection.getInstance().close();
+      await closePool();
     } catch (err) {
       console.error('Error closing database pool:', err);
     }

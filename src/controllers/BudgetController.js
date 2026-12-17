@@ -1,5 +1,4 @@
 const { BudgetRepository } = require('../repositories/BudgetRepository');
-const { BudgetCalculator } = require('../strategies/BudgetStrategy');
 const { parseBody, parseRecordId, sendText, sendJson, escapeHtml } = require('../../lib/http');
 
 function formatCurrency(value) {
@@ -9,10 +8,53 @@ function formatCurrency(value) {
   });
 }
 
+function calculateBreakdown(amountInput, frequencyInput) {
+  const amount = Number(amountInput);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error('Budget amount must be a positive number.');
+  }
+
+  const frequency = typeof frequencyInput === 'string' ? frequencyInput.trim().toLowerCase() : '';
+  let perday = 0;
+  let perweek = 0;
+  let permonth = 0;
+
+  switch (frequency) {
+    case 'day':
+    case 'daily':
+    case 'perday':
+      perday = amount;
+      perweek = amount * 7;
+      permonth = amount * 30;
+      break;
+    case 'week':
+    case 'weekly':
+    case 'perweek':
+      perday = amount / 7;
+      perweek = amount;
+      permonth = amount * 4;
+      break;
+    case 'month':
+    case 'monthly':
+    case 'permonth':
+      perday = amount / 30;
+      perweek = amount / 4.33;
+      permonth = amount;
+      break;
+    default:
+      throw new Error(`Unsupported budget frequency: "${frequencyInput}". Use day, week, or month.`);
+  }
+
+  return {
+    perday: Number(perday.toFixed(2)),
+    perweek: Number(perweek.toFixed(2)),
+    permonth: Number(permonth.toFixed(2)),
+  };
+}
+
 function resolveBudgetValues(body) {
   if (body.amount !== undefined && body.frequency !== undefined) {
-    const calculator = BudgetCalculator.forFrequency(body.frequency);
-    return calculator.calculate(body.amount);
+    return calculateBreakdown(body.amount, body.frequency);
   }
 
   const perday = Number(body.perday ?? 0);
@@ -160,4 +202,4 @@ class BudgetController {
   }
 }
 
-module.exports = { BudgetController };
+module.exports = { BudgetController, calculateBreakdown };

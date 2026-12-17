@@ -7,7 +7,7 @@ A containerized Budget & Expense Tracker web application (Option 1: Containerizi
 
 ## Features (Full CRUD)
 
-- **Budget Tracker** ([BudgetTracker.html](FinanceIT/HTML/BudgetTracker.html)) — Enter a daily, weekly, or monthly allowance; the backend calculates daily, weekly, and monthly equivalents via the **Strategy Pattern** and stores them in PostgreSQL.
+- **Budget Tracker** ([BudgetTracker.html](FinanceIT/HTML/BudgetTracker.html)) — Enter a daily, weekly, or monthly allowance; the backend calculates daily, weekly, and monthly equivalents and persists them via the **Repository Pattern**.
 - **Budget History** ([displaybudget.html](FinanceIT/HTML/displaybudget.html)) — View all budget records, edit amounts inline (`PUT /api/budgets`), or delete records (`DELETE /api/budgets`).
 - **Expense Tracker** ([ExpenseTracker.html](FinanceIT/HTML/ExpenseTracker.html)) — Record expense descriptions, prices, and dates with input validation.
 - **Expense History** ([showexpense.html](FinanceIT/HTML/showexpense.html)) — View itemized expenses with an automatic total, edit entries inline (`PUT /api/expenses`), or delete entries (`DELETE /api/expenses`).
@@ -45,34 +45,32 @@ financeIT/
 ├── docker/
 │   └── init.sql                      # Auto-creates public.budget & public.expenses on first boot
 ├── server.js                         # Node.js HTTP server with graceful SIGTERM/SIGINT shutdown
-├── package.json                      # Dependencies (pg) and scripts
-├── vercel.json                       # Optional Vercel static + serverless deployment config
+├── package.json                      # Dependencies (pg) and npm scripts
+├── package-lock.json                 # Locked npm dependency tree for reproducible Docker builds
+├── vercel.json                       # Vercel static + serverless deployment config
 ├── .env.example                      # Safe environment variable template (copy to .env)
-├── .dockerignore / .gitignore        # Prevents leaking .env or bloating Docker images
+├── .gitignore / .dockerignore / .vercelignore
 ├── docs/
 │   └── PROJECT_DOCUMENTATION.md      # Full PDF-ready IT 120 project documentation
+├── Documentation.docx                # Word version of project documentation
 ├── src/
-│   ├── patterns/
-│   │   └── DatabaseConnection.js     # Singleton Pattern (shared PostgreSQL pool)
 │   ├── repositories/
-│   │   ├── BaseRepository.js         # Repository Pattern (abstract base contract)
+│   │   ├── BaseRepository.js         # Repository Pattern (abstract base CRUD contract)
 │   │   ├── BudgetRepository.js       # Repository Pattern (CRUD SQL for public.budget)
 │   │   └── ExpenseRepository.js      # Repository Pattern (CRUD SQL for public.expenses)
-│   ├── strategies/
-│   │   └── BudgetStrategy.js         # Strategy Pattern (Daily, Weekly, Monthly calculators)
 │   └── controllers/
-│       ├── BudgetController.js       # Budget validation & business logic
-│       └── ExpenseController.js      # Expense validation & business logic
+│       ├── BudgetController.js       # Budget validation, breakdown calculation & HTTP handlers
+│       └── ExpenseController.js      # Expense validation & HTTP handlers
 ├── api/
 │   ├── budgets.js                    # Full REST CRUD (/api/budgets)
 │   ├── expenses.js                   # Full REST CRUD (/api/expenses)
-│   ├── saveallowance.js              # POST /api/saveallowance
-│   ├── displaybudget.js              # GET /api/displaybudget (HTML rows)
-│   ├── saveexpenses.js               # POST /api/saveexpenses
+│   ├── saveallowance.js              # POST /api/saveallowance (BudgetTracker form)
+│   ├── displaybudget.js              # GET /api/displaybudget (HTML table rows)
+│   ├── saveexpenses.js               # POST /api/saveexpenses (ExpenseTracker form)
 │   ├── showexpense.js                # GET /api/showexpense (JSON)
 │   └── health.js                     # GET /api/health
 ├── lib/
-│   ├── db.js                         # Compatibility wrapper delegating to DatabaseConnection
+│   ├── db.js                         # PostgreSQL connection pool & .env loader
 │   └── http.js                       # Body parser, ID validator, response & HTML escape helpers
 └── FinanceIT/
     ├── HTML/                         # Frontend pages (welcome, Home, BudgetTracker, displaybudget, ExpenseTracker, showexpense)
@@ -84,30 +82,44 @@ financeIT/
 
 ## Software Design Pattern Implementation
 
-FinanceIT visibly implements **three complementary Software Design Patterns** in `src/`:
+FinanceIT visibly implements the **Repository Pattern** in `src/repositories/`:
 
-### 1. Selected Design Patterns
-- **Primary Pattern:** **Repository Pattern** (`src/repositories/BaseRepository.js`, `BudgetRepository.js`, `ExpenseRepository.js`)
-- **Supporting Pattern 1:** **Singleton Pattern** (`src/patterns/DatabaseConnection.js`)
-- **Supporting Pattern 2:** **Strategy Pattern** (`src/strategies/BudgetStrategy.js`)
+### 1. Selected Design Pattern
+- **Repository Pattern** (`src/repositories/BaseRepository.js`, `src/repositories/BudgetRepository.js`, and `src/repositories/ExpenseRepository.js`)
 
 ### 2. Purpose
-- **Repository Pattern:** Separates PostgreSQL data-access logic (SQL queries and row mapping) from HTTP controllers and business rules behind a uniform CRUD interface (`findAll`, `findById`, `create`, `update`, `delete`).
-- **Singleton Pattern:** Ensures only one `DatabaseConnection` instance and PostgreSQL `Pool` exist across the application lifecycle.
-- **Strategy Pattern:** Encapsulates interchangeable daily, weekly, and monthly budget conversion formulas so calculation behavior can be selected dynamically at runtime.
+The **Repository Pattern** separates data-access logic (SQL queries and PostgreSQL operations) from business logic and HTTP routing. Instead of writing raw SQL inside API endpoints, the controllers call clean, uniform methods (`findAll()`, `findById()`, `create()`, `update()`, `delete()`).
 
 ### 3. Reason for Selection
-In the original version of FinanceIT, database credentials and raw SQL statements were duplicated in every single endpoint file, and frequency calculation logic was hardcoded in a rigid `switch` block inside the HTML frontend. Migrating FinanceIT to a containerized multi-service Docker architecture required clean separation of concerns so switching between Docker PostgreSQL and external cloud PostgreSQL (Supabase) happens in one place (`DatabaseConnection`), all SQL stays isolated in repositories, and budget formulas can be extended cleanly.
+FinanceIT is a CRUD-based budget and expense tracker running against PostgreSQL in both a Docker Compose container (`financeit-db`) and Supabase in the cloud. Keeping all parameterized SQL queries for `public.budget` and `public.expenses` inside dedicated repository classes means switching environments or adjusting table schemas never requires rewriting API route handlers or controllers.
 
 ### 4. Implementation
-- Controllers ([BudgetController.js](src/controllers/BudgetController.js), [ExpenseController.js](src/controllers/ExpenseController.js)) receive requests from `api/*.js` and `server.js`, validate input, and never write raw SQL.
-- Controllers call [BudgetRepository.js](src/repositories/BudgetRepository.js) and [ExpenseRepository.js](src/repositories/ExpenseRepository.js), both extending [BaseRepository.js](src/repositories/BaseRepository.js).
-- Both repositories obtain their connection pool via `DatabaseConnection.getInstance()` in [DatabaseConnection.js](src/patterns/DatabaseConnection.js).
-- When `POST /api/saveallowance` or `POST /api/budgets` receives `{ amount, frequency }`, `BudgetController` invokes `BudgetCalculator.forFrequency(frequency).calculate(amount)` from [BudgetStrategy.js](src/strategies/BudgetStrategy.js).
+- [BaseRepository.js](src/repositories/BaseRepository.js) acts as an abstract base class defining the shared CRUD contract (`findAll`, `findById`, `create`, `update`, `delete`) and holding the database query helper ([lib/db.js](lib/db.js)).
+- [BudgetRepository.js](src/repositories/BudgetRepository.js) extends `BaseRepository` to manage all parameterized PostgreSQL queries for `public.budget`.
+- [ExpenseRepository.js](src/repositories/ExpenseRepository.js) extends `BaseRepository` to manage all parameterized PostgreSQL queries for `public.expenses`.
+- [BudgetController.js](src/controllers/BudgetController.js) and [ExpenseController.js](src/controllers/ExpenseController.js) handle input validation, business logic, and HTTP responses while delegating all database reads and writes to the repositories.
 
 ### 5. Code Implementation (Key Excerpts)
 
-**Repository Pattern** ([src/repositories/BudgetRepository.js](src/repositories/BudgetRepository.js)):
+**Abstract Base Contract** ([src/repositories/BaseRepository.js](src/repositories/BaseRepository.js)):
+```js
+class BaseRepository {
+  constructor(dataSource = db) {
+    if (new.target === BaseRepository) {
+      throw new Error('BaseRepository is abstract and cannot be instantiated directly.');
+    }
+    this.db = dataSource;
+  }
+
+  async findAll() { throw new Error('findAll() must be implemented by subclass'); }
+  async findById(_id) { throw new Error('findById(id) must be implemented by subclass'); }
+  async create(_data) { throw new Error('create(data) must be implemented by subclass'); }
+  async update(_id, _data) { throw new Error('update(id, data) must be implemented by subclass'); }
+  async delete(_id) { throw new Error('delete(id) must be implemented by subclass'); }
+}
+```
+
+**Concrete Repository** ([src/repositories/BudgetRepository.js](src/repositories/BudgetRepository.js)):
 ```js
 class BudgetRepository extends BaseRepository {
   async findAll() {
@@ -125,43 +137,22 @@ class BudgetRepository extends BaseRepository {
     );
     return rows[0];
   }
-}
-```
 
-**Singleton Pattern** ([src/patterns/DatabaseConnection.js](src/patterns/DatabaseConnection.js)):
-```js
-class DatabaseConnection {
-  constructor(token) {
-    if (token !== SINGLETON_TOKEN) {
-      throw new Error('DatabaseConnection is a Singleton. Use DatabaseConnection.getInstance().');
-    }
-    this.pool = null;
+  async update(id, { perday, perweek, permonth }) {
+    const { rows } = await this.db.query(
+      `UPDATE public.budget SET perday = $1, perweek = $2, permonth = $3
+       WHERE id = $4 RETURNING id, perday, perweek, permonth`,
+      [Number(perday).toFixed(2), Number(perweek).toFixed(2), Number(permonth).toFixed(2), id]
+    );
+    return rows[0] || null;
   }
 
-  static getInstance() {
-    if (!globalThis.__financeitDbInstance) {
-      globalThis.__financeitDbInstance = new DatabaseConnection(SINGLETON_TOKEN);
-    }
-    return globalThis.__financeitDbInstance;
-  }
-}
-```
-
-**Strategy Pattern** ([src/strategies/BudgetStrategy.js](src/strategies/BudgetStrategy.js)):
-```js
-class DailyBudgetStrategy extends BudgetCalculationStrategy {
-  calculate(amount) {
-    return { perday: amount, perweek: amount * 7, permonth: amount * 30 };
-  }
-}
-
-class BudgetCalculator {
-  static forFrequency(frequency) {
-    const StrategyClass = STRATEGIES[frequency.trim().toLowerCase()];
-    return new BudgetCalculator(new StrategyClass());
-  }
-  calculate(amount) {
-    return this.strategy.calculate(Number(amount));
+  async delete(id) {
+    const { rows } = await this.db.query(
+      'DELETE FROM public.budget WHERE id = $1 RETURNING id',
+      [id]
+    );
+    return rows.length > 0;
   }
 }
 ```
@@ -170,18 +161,9 @@ class BudgetCalculator {
 
 ```mermaid
 classDiagram
-    class DatabaseConnection {
-        <<Singleton>>
-        -Pool pool
-        +getInstance() DatabaseConnection
-        +getPool() Pool
-        +query(text, params) Promise
-        +close() Promise
-    }
-
     class BaseRepository {
         <<Abstract>>
-        #DatabaseConnection db
+        #db
         +findAll()
         +findById(id)
         +create(data)
@@ -191,6 +173,7 @@ classDiagram
 
     class BudgetRepository {
         +findAll()
+        +findById(id)
         +create(data)
         +update(id, data)
         +delete(id)
@@ -198,29 +181,16 @@ classDiagram
 
     class ExpenseRepository {
         +findAll()
+        +findById(id)
         +create(data)
         +update(id, data)
         +delete(id)
     }
 
-    class BudgetCalculationStrategy {
-        <<Interface>>
-        +calculate(amount)
-    }
-
-    class DailyBudgetStrategy { +calculate(amount) }
-    class WeeklyBudgetStrategy { +calculate(amount) }
-    class MonthlyBudgetStrategy { +calculate(amount) }
-
-    class BudgetCalculator {
-        -BudgetCalculationStrategy strategy
-        +forFrequency(frequency) BudgetCalculator
-        +calculate(amount)
-    }
-
     class BudgetController {
         -BudgetRepository repository
         +listJson(req, res)
+        +listHtml(req, res)
         +create(req, res)
         +update(req, res)
         +remove(req, res)
@@ -236,19 +206,13 @@ classDiagram
 
     BaseRepository <|-- BudgetRepository
     BaseRepository <|-- ExpenseRepository
-    BaseRepository --> DatabaseConnection : uses Singleton
     BudgetController --> BudgetRepository : persists via
-    BudgetController --> BudgetCalculator : calculates via
     ExpenseController --> ExpenseRepository : persists via
-    BudgetCalculator --> BudgetCalculationStrategy : delegates to
-    BudgetCalculationStrategy <|-- DailyBudgetStrategy
-    BudgetCalculationStrategy <|-- WeeklyBudgetStrategy
-    BudgetCalculationStrategy <|-- MonthlyBudgetStrategy
 ```
 
 ### 7. Benefits and Limitations
-- **Benefits:** Clean separation of concerns; zero duplicated SQL or DB credentials; easy unit testing via dependency injection (mock repositories/strategies); adding a new budget frequency (e.g., `BiWeeklyBudgetStrategy`) does not require modifying controllers or SQL; single pooled connection prevents connection exhaustion inside containers.
-- **Limitations:** Adds more files and classes compared to a single procedural script; Singleton global state must be carefully managed or reset during isolated unit tests; simple apps with very few tables incur a small abstraction overhead.
+- **Benefits:** Cleanly separates HTTP routing, input validation, and SQL queries; improves maintainability (changing a query or column only affects one repository file); centralizes parameterized queries against SQL injection; and enables fast unit testing with an in-memory mock data source.
+- **Limitations:** Introduces extra files and boilerplate for a small two-table application, and requires keeping `BaseRepository.js` aligned whenever new shared query methods are added across subclasses.
 
 ---
 
@@ -345,7 +309,7 @@ Follow these steps in a clean environment:
 | --- | --- | --- |
 | `GET` | `/api/health` | Checks PostgreSQL connectivity, tables, and active patterns |
 | `GET` | `/api/budgets` | Lists all budget records as JSON |
-| `POST` | `/api/budgets` | Creates a budget using `{ amount, frequency }` (Strategy Pattern) or `{ perday, perweek, permonth }` |
+| `POST` | `/api/budgets` | Creates a budget using `{ amount, frequency }` or `{ perday, perweek, permonth }` |
 | `PUT` | `/api/budgets?id=<id>` | Updates an existing budget record |
 | `DELETE` | `/api/budgets?id=<id>` | Deletes a budget record |
 | `POST` | `/api/saveallowance` | Form endpoint for creating a budget (used by `BudgetTracker.html`) |
@@ -359,6 +323,37 @@ Follow these steps in a clean environment:
 
 ---
 
+## Database Modes (Docker Container vs. Supabase)
+
+[lib/db.js](lib/db.js) reads connection settings from environment variables so the same codebase supports both local multi-container Docker and cloud Supabase PostgreSQL:
+
+| Run Mode | Database Target | How Connection Is Configured |
+| --- | --- | --- |
+| `docker compose up --build -d` | Local `postgres:17-alpine` container (`financeit-db`) | `docker-compose.yml` sets `DB_HOST=db`, `DB_SSLMODE=disable`, and runs `docker/init.sql` automatically |
+| `docker run --env-file .env ...` | External / Supabase PostgreSQL | Passes `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_SSLMODE=require` from `.env` |
+| `node server.js` (local) | External / Supabase PostgreSQL | Loads `.env` automatically in `lib/db.js` |
+| Vercel Deployment | Supabase PostgreSQL (Session Pooler) | Reads encrypted environment variables from Vercel Project Settings |
+
+### Database Schema (`docker/init.sql` & Supabase)
+
+```sql
+CREATE TABLE IF NOT EXISTS public.budget (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    perday NUMERIC(10,2) NOT NULL,
+    perweek NUMERIC(10,2) NOT NULL,
+    permonth NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS public.expenses (
+    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+    "Expenses" VARCHAR(255) NOT NULL,
+    "Price" NUMERIC(10,2) NOT NULL,
+    "Date" DATE NOT NULL
+);
+```
+
+---
+
 ## Alternative Run Modes
 
 ### Run Locally Without Docker (Node.js + External/Supabase PostgreSQL)
@@ -369,13 +364,14 @@ node server.js
 Open `http://localhost:3000`. *(On Windows PowerShell where `.ps1` scripts are restricted, run `node server.js` or `npm.cmd start`.)*
 
 ### Deploy to Vercel
-Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, and `DATABASE_URL` in **Vercel Project Settings -> Environment Variables**, then deploy with `vercel --prod` (or via GitHub integration).
+Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, and `DATABASE_URL` in **Vercel Project Settings -> Environment Variables**, then deploy with `vercel --prod` (or via GitHub integration). Live deployment: `https://financeit-murex.vercel.app`.
 
 ---
 
-## Documentation Deliverable
+## Documentation Deliverables
 
-A complete, PDF-ready project documentation report aligned with all IT 120 rubric sections is located at [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md).
+- Markdown report (PDF-ready): [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
+- Word document: [Documentation.docx](Documentation.docx)
 
 ---
 

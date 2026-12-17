@@ -1,8 +1,8 @@
-const { DatabaseConnection } = require('../src/patterns/DatabaseConnection');
+const db = require('../lib/db');
 const { sendJson } = require('../lib/http');
 
 /**
- * Health check endpoint verifying PostgreSQL connectivity, tables, and active patterns.
+ * Health check endpoint verifying PostgreSQL connectivity, tables, and design pattern.
  */
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -11,7 +11,6 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const db = DatabaseConnection.getInstance();
     const dbResult = await db.query('SELECT current_database() AS database');
     const tablesResult = await db.query(
       "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('budget', 'expenses') ORDER BY tablename"
@@ -22,7 +21,7 @@ module.exports = async function handler(req, res) {
       database: dbResult.rows[0].database,
       host: process.env.DB_HOST || 'configured-via-url',
       tables: tablesResult.rows.map(r => r.tablename),
-      patterns: ['Repository Pattern', 'Singleton Pattern', 'Strategy Pattern'],
+      designPattern: 'Repository Pattern',
     });
   } catch (err) {
     console.error('health check error:', err);

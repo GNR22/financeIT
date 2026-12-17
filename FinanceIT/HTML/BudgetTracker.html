@@ -56,7 +56,7 @@
         return;
       }
 
-      // Send raw amount + frequency so the backend Strategy Pattern calculates the breakdown
+      // Send raw amount + frequency to the backend API
       fetch('/api/saveallowance', {
         method: 'POST',
         headers: {

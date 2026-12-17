@@ -1,16 +1,16 @@
-const { DatabaseConnection } = require('../patterns/DatabaseConnection');
+const db = require('../../lib/db');
 
 /**
  * Repository Pattern (Abstract Base Repository):
- * Defines the standard data-access contract separating PostgreSQL queries from
- * controllers and HTTP handlers.
+ * Defines the standard CRUD data-access contract separating PostgreSQL queries
+ * from controllers and HTTP handlers.
  */
 class BaseRepository {
-  constructor(db = DatabaseConnection.getInstance()) {
+  constructor(dataSource = db) {
     if (new.target === BaseRepository) {
       throw new Error('BaseRepository is abstract and cannot be instantiated directly.');
     }
-    this.db = db;
+    this.db = dataSource;
   }
 
   async findAll() {

@@ -23,7 +23,7 @@
 
 ### Key Features
 1. **Welcome & Financial Management Guide** (`welcome.html`, `Home.html`) — Entry navigation and financial literacy guide covering budgeting, saving, expense tracking, bill management, and healthy habits.
-2. **Budget Tracker** (`BudgetTracker.html`) — Accepts a daily, weekly, or monthly allowance and uses the backend **Strategy Pattern** to compute daily, weekly, and monthly equivalents before storing them in PostgreSQL.
+2. **Budget Tracker** (`BudgetTracker.html`) — Accepts a daily, weekly, or monthly allowance, computes daily, weekly, and monthly equivalents on the backend, and stores them via the **Repository Pattern**.
 3. **Budget History (Full CRUD)** (`displaybudget.html`) — Displays stored budget records (`GET /api/budgets`), allows inline editing (`PUT /api/budgets?id=<id>`), and supports deleting records (`DELETE /api/budgets?id=<id>`).
 4. **Expense Tracker** (`ExpenseTracker.html`) — Validates and stores expense descriptions, prices, and dates (`POST /api/saveexpenses`).
 5. **Expense History (Full CRUD)** (`showexpense.html`) — Displays expenses with an automatic total calculation (`GET /api/expenses`), inline editing (`PUT /api/expenses?id=<id>`), and deletion (`DELETE /api/expenses?id=<id>`).
@@ -78,55 +78,45 @@ flowchart LR
 
 ## 4. Software Design Pattern Implementation
 
-### 4.1 Selected Design Patterns
-FinanceIT implements the **Repository Pattern** as its primary architectural pattern, supported by the **Singleton Pattern** and **Strategy Pattern**:
-1. **Repository Pattern** — `src/repositories/BaseRepository.js`, `src/repositories/BudgetRepository.js`, `src/repositories/ExpenseRepository.js`
-2. **Singleton Pattern** — `src/patterns/DatabaseConnection.js`
-3. **Strategy Pattern** — `src/strategies/BudgetStrategy.js`
+### 4.1 Selected Design Pattern
+FinanceIT implements the **Repository Pattern**:
+- `src/repositories/BaseRepository.js` (abstract base repository)
+- `src/repositories/BudgetRepository.js` (budget CRUD repository)
+- `src/repositories/ExpenseRepository.js` (expense CRUD repository)
 
 ### 4.2 Purpose
-- **Repository Pattern:** Mediates between the application's controller/business layer and the PostgreSQL database by encapsulating all SQL statements (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) behind dedicated repository classes.
-- **Singleton Pattern:** Guarantees that only a single `DatabaseConnection` instance and PostgreSQL connection pool are created and shared throughout the application.
-- **Strategy Pattern:** Encapsulates interchangeable budget breakdown algorithms (`DailyBudgetStrategy`, `WeeklyBudgetStrategy`, `MonthlyBudgetStrategy`) so calculation behavior can vary independently from controllers and UI code.
+The **Repository Pattern** separates data-access logic (SQL queries and database operations) from business logic and HTTP routing. Instead of writing SQL directly inside API endpoints, the controllers call simple, uniform methods such as `findAll()`, `findById()`, `create()`, `update()`, and `delete()`.
 
 ### 4.3 Reason for Selection
-In the legacy PHP version of FinanceIT, every script opened its own raw database connection and embedded SQL directly inside request handling code, while budget frequency math was locked inside a frontend `switch` block. Adopting the **Repository Pattern** isolates SQL and makes CRUD operations maintainable and testable; the **Singleton Pattern** prevents duplicate connection pools inside the Docker container; and the **Strategy Pattern** makes adding new budget frequencies (e.g., bi-weekly or yearly) trivial without altering existing business logic.
+FinanceIT is a CRUD-based budget and expense tracker that runs against two PostgreSQL environments: a local PostgreSQL container (`financeit-db`) in Docker Compose and Supabase in the cloud. Using the Repository Pattern keeps all parameterized SQL queries for `public.budget` and `public.expenses` inside dedicated repository classes, so switching environments or updating a table schema does not require rewriting API route or controller code.
 
 ### 4.4 Implementation
-1. **Database Layer (`Singleton`):** `DatabaseConnection.getInstance()` loads environment variables (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`) and initializes one shared `pg.Pool`.
-2. **Data Access Layer (`Repository`):** `BaseRepository` defines the standard CRUD contract (`findAll`, `findById`, `create`, `update`, `delete`) and receives `DatabaseConnection.getInstance()`. `BudgetRepository` and `ExpenseRepository` implement parameterized PostgreSQL queries for `public.budget` and `public.expenses`.
-3. **Calculation Layer (`Strategy`):** `BudgetCalculator.forFrequency(frequency)` selects `DailyBudgetStrategy`, `WeeklyBudgetStrategy`, or `MonthlyBudgetStrategy` at runtime and computes `{ perday, perweek, permonth }`.
-4. **Controller & API Layer:** `BudgetController` and `ExpenseController` (`src/controllers/`) handle validation and HTTP status codes, delegating math to `BudgetCalculator` and persistence to `BudgetRepository` / `ExpenseRepository`.
+1. **Abstract Contract (`BaseRepository.js`):** Defines the shared CRUD interface (`findAll`, `findById`, `create`, `update`, `delete`) and receives the shared database query module (`lib/db.js`).
+2. **Concrete Repositories (`BudgetRepository.js`, `ExpenseRepository.js`):** Extend `BaseRepository` and implement parameterized PostgreSQL queries for `public.budget` and `public.expenses`.
+3. **Controllers (`BudgetController.js`, `ExpenseController.js`):** Validate incoming requests, compute budget breakdowns, and delegate all database reads and writes to the repositories.
 
 ### 4.5 Code Implementation
 
-#### A. Singleton Pattern (`src/patterns/DatabaseConnection.js`)
+#### A. Abstract Base Repository (`src/repositories/BaseRepository.js`)
 ```javascript
-class DatabaseConnection {
-  constructor(token) {
-    if (token !== SINGLETON_TOKEN) {
-      throw new Error(
-        'DatabaseConnection is a Singleton. Use DatabaseConnection.getInstance() instead of new.'
-      );
+class BaseRepository {
+  constructor(dataSource = db) {
+    if (new.target === BaseRepository) {
+      throw new Error('BaseRepository is abstract and cannot be instantiated directly.');
     }
-    this.pool = null;
+    this.db = dataSource;
   }
 
-  static getInstance() {
-    if (!globalThis.__financeitDbInstance) {
-      globalThis.__financeitDbInstance = new DatabaseConnection(SINGLETON_TOKEN);
-    }
-    return globalThis.__financeitDbInstance;
-  }
-
-  async query(text, params = []) {
-    return this.getPool().query(text, params);
-  }
+  async findAll() { throw new Error('findAll() must be implemented by subclass'); }
+  async findById(_id) { throw new Error('findById(id) must be implemented by subclass'); }
+  async create(_data) { throw new Error('create(data) must be implemented by subclass'); }
+  async update(_id, _data) { throw new Error('update(id, data) must be implemented by subclass'); }
+  async delete(_id) { throw new Error('delete(id) must be implemented by subclass'); }
 }
 ```
-*Explanation:* A private `Symbol` (`SINGLETON_TOKEN`) prevents direct instantiation with `new`. All repositories call `DatabaseConnection.getInstance()` to reuse one shared `pg.Pool`.
+*Explanation:* Prevents direct instantiation of the abstract base class and enforces a consistent CRUD contract across all repositories while allowing dependency injection for testing.
 
-#### B. Repository Pattern (`src/repositories/ExpenseRepository.js`)
+#### B. Expense Repository (`src/repositories/ExpenseRepository.js`)
 ```javascript
 class ExpenseRepository extends BaseRepository {
   async findAll() {
@@ -168,44 +158,13 @@ class ExpenseRepository extends BaseRepository {
 ```
 *Explanation:* All parameterized SQL queries live exclusively in the repository. Controllers call `this.repository.findAll()`, `create()`, `update()`, and `delete()` without knowing SQL table or column details.
 
-#### C. Strategy Pattern (`src/strategies/BudgetStrategy.js`)
-```javascript
-class DailyBudgetStrategy extends BudgetCalculationStrategy {
-  calculate(amount) {
-    return { perday: amount, perweek: amount * 7, permonth: amount * 30 };
-  }
-}
-
-class WeeklyBudgetStrategy extends BudgetCalculationStrategy {
-  calculate(amount) {
-    return { perday: amount / 7, perweek: amount, permonth: amount * 4 };
-  }
-}
-
-class MonthlyBudgetStrategy extends BudgetCalculationStrategy {
-  calculate(amount) {
-    return { perday: amount / 30, perweek: amount / 4.33, permonth: amount };
-  }
-}
-```
-*Explanation:* Each frequency calculation implements the same `calculate(amount)` contract. `BudgetCalculator.forFrequency(frequency)` instantiates the matching strategy dynamically during `POST /api/saveallowance` and `POST /api/budgets`.
-
 ### 4.6 Architecture / Class Diagram
 
 ```mermaid
 classDiagram
-    class DatabaseConnection {
-        <<Singleton>>
-        -Pool pool
-        +getInstance() DatabaseConnection
-        +getPool() Pool
-        +query(text, params) Promise
-        +close() Promise
-    }
-
     class BaseRepository {
         <<Abstract>>
-        #DatabaseConnection db
+        #db
         +findAll()
         +findById(id)
         +create(data)
@@ -229,22 +188,6 @@ classDiagram
         +delete(id)
     }
 
-    class BudgetCalculationStrategy {
-        <<Interface>>
-        +calculate(amount)
-    }
-
-    class DailyBudgetStrategy
-    class WeeklyBudgetStrategy
-    class MonthlyBudgetStrategy
-
-    class BudgetCalculator {
-        -BudgetCalculationStrategy strategy
-        +forFrequency(frequency) BudgetCalculator
-        +setStrategy(strategy)
-        +calculate(amount)
-    }
-
     class BudgetController {
         -BudgetRepository repository
         +listJson(req, res)
@@ -264,25 +207,19 @@ classDiagram
 
     BaseRepository <|-- BudgetRepository
     BaseRepository <|-- ExpenseRepository
-    BaseRepository --> DatabaseConnection : uses Singleton
     BudgetController --> BudgetRepository : CRUD persistence
-    BudgetController --> BudgetCalculator : calculates breakdown
     ExpenseController --> ExpenseRepository : CRUD persistence
-    BudgetCalculator --> BudgetCalculationStrategy : delegates to
-    BudgetCalculationStrategy <|-- DailyBudgetStrategy
-    BudgetCalculationStrategy <|-- WeeklyBudgetStrategy
-    BudgetCalculationStrategy <|-- MonthlyBudgetStrategy
 ```
 
 ### 4.7 Benefits and Limitations
 - **Benefits:**
-  - Clear modular structure (controllers, repositories, strategies, DB singleton).
-  - Eliminates duplicated SQL and connection setup; parameterized queries protect against SQL injection.
-  - Easy to test with mock repositories and strategies without needing a live database.
-  - Open/Closed compliance: adding a new frequency strategy requires adding one class rather than editing controller logic.
+  - Cleanly separates HTTP routing, input validation, and SQL queries.
+  - Boosts maintainability because changing a query or column only affects one repository file.
+  - Centralizes parameterized queries (`$1`, `$2`, ...) to protect against SQL injection.
+  - Easy to unit test with an in-memory mock data source without needing a live database.
 - **Limitations:**
-  - Introduces extra classes and directories compared to small procedural scripts.
-  - A Singleton pool holds shared state across the process and requires explicit cleanup (`close()`) on graceful container shutdown (`SIGTERM`).
+  - Introduces extra files and boilerplate code for a small two-table application.
+  - Requires keeping `BaseRepository.js` aligned whenever new shared query methods are added across subclasses.
 
 ---
 
@@ -307,7 +244,7 @@ classDiagram
 ## 6. Testing Results & Screenshot Evidence Checklist
 
 ### Automated Verification
-- **Design Pattern Unit Tests:** Verified Singleton enforcement (`getInstance()` returns identical instance; direct `new` throws), Strategy Pattern calculations (`DailyBudgetStrategy`, `WeeklyBudgetStrategy`, `MonthlyBudgetStrategy`), and Repository CRUD delegation with mocked DB.
+- **Design Pattern Unit Tests:** Verified Repository Pattern (`BaseRepository` abstract guard, `BudgetRepository`, and `ExpenseRepository`) with an in-memory mock data source.
 - **HTTP & CRUD Integration Tests:** Verified all static pages (`welcome.html`, `Home.html`, `BudgetTracker.html`, `displaybudget.html`, `ExpenseTracker.html`, `showexpense.html`), CSS/image assets, `/api/health`, and full `POST -> GET -> PUT -> DELETE` CRUD lifecycles for both `/api/budgets` and `/api/expenses`.
 
 ### Screenshots to Attach Before Exporting to PDF
@@ -325,7 +262,7 @@ Replace the placeholders below with your actual screenshots captured after runni
    `[Insert Screenshot 5]`
 6. **Container Lifecycle Commands:** `docker logs financeit-web`, `docker inspect financeit-web`, `docker stop`, `docker start`, `docker ps -a`  
    `[Insert Screenshot 6]`
-7. **Software Design Pattern Source Code:** Code view of `DatabaseConnection.js`, `BudgetRepository.js`, `ExpenseRepository.js`, and `BudgetStrategy.js`  
+7. **Software Design Pattern Source Code:** Code view of `BaseRepository.js`, `BudgetRepository.js`, and `ExpenseRepository.js`  
    `[Insert Screenshot 7]`
 
 ---

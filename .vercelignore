@@ -7,4 +7,5 @@ Dockerfile
 docker
 docker-compose.yml
 docs
+*.docx
 README.md
