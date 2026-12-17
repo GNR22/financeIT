@@ -1,7 +1,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { loadLocalEnv } = require('./lib/db');
+const { DatabaseConnection, loadLocalEnv } = require('./src/patterns/DatabaseConnection');
 
 loadLocalEnv();
 
@@ -24,13 +24,23 @@ const MIME_TYPES = {
 const API_HANDLERS = {
   '/api/saveallowance': require('./api/saveallowance'),
   '/api/displaybudget': require('./api/displaybudget'),
+  '/api/budgets': require('./api/budgets'),
   '/api/saveexpenses': require('./api/saveexpenses'),
   '/api/showexpense': require('./api/showexpense'),
+  '/api/expenses': require('./api/expenses'),
   '/api/health': require('./api/health'),
 };
 
 function serveStaticFile(reqPath, res) {
-  const cleanRel = decodeURIComponent(reqPath).replace(/^\/+/, '');
+  let cleanRel;
+  try {
+    cleanRel = decodeURIComponent(reqPath).replace(/^\/+/, '');
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
+
   const isAllowed = ALLOWED_STATIC_PREFIXES.some(prefix => cleanRel.startsWith(prefix));
   if (!isAllowed) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -78,11 +88,26 @@ const server = http.createServer(async (req, res) => {
   return serveStaticFile(pathname, res);
 });
 
+async function shutdown(signal) {
+  console.log(`Received ${signal}. Closing FinanceIT server gracefully...`);
+  server.close(async () => {
+    try {
+      await DatabaseConnection.getInstance().close();
+    } catch (err) {
+      console.error('Error closing database pool:', err);
+    }
+    process.exit(0);
+  });
+}
+
 const PORT = Number(process.env.PORT || 3000);
 if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`FinanceIT server listening on http://localhost:${PORT}`);
   });
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 module.exports = server;

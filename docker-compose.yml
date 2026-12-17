@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: financeit-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-financeit}
+      POSTGRES_USER: ${POSTGRES_USER:-financeit_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file before running Docker Compose}
+    ports:
+      - "${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-financeit_user} -d ${POSTGRES_DB:-financeit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - financeit-network
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: financeit:latest
+    container_name: financeit-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${POSTGRES_DB:-financeit}
+      DB_USERNAME: ${POSTGRES_USER:-financeit_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file before running Docker Compose}
+      DB_SSLMODE: disable
+    networks:
+      - financeit-network
+
+volumes:
+  postgres_data:
+    name: financeit_postgres_data
+
+networks:
+  financeit-network:
+    name: financeit_network
+    driver: bridge

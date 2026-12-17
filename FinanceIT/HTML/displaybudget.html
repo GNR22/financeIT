@@ -7,44 +7,224 @@
   <link rel="stylesheet" href="../CSS/displaybudget.css" />
 </head>
 <body class="bg-img">
-  <div class="app-container"> <!-- 🟡 Main container for the application -->
-    <h2>Budget History</h2> <!-- 🟡 Heading for the page -->
-    
-    <!-- Button to redirect back to the input form -->
-    
-    <!-- Table to display the transaction history -->
+  <div class="app-container">
+    <h2>Budget History</h2>
+    <p id="statusMessage"></p>
+
     <table>
       <thead>
         <tr>
-          <th>Day</th> <!-- 🟡 Column header for "Day" -->
-          <th>Per Day</th> <!-- 🟡 Column header for "Per Day" -->
-          <th>Per Week</th> <!-- 🟡 Column header for "Per Week" -->
-          <th>Per Month</th> <!-- 🟡 Column header for "Per Month" -->
+          <th>ID</th>
+          <th>Per Day</th>
+          <th>Per Week</th>
+          <th>Per Month</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody id="history">
-        <!-- Data will be injected here dynamically from display.php -->
+        <!-- Rows populated dynamically from /api/budgets -->
       </tbody>
     </table>
-    <a href="BudgetTracker.html"><button>Back to Form</button></a> <!-- 🟡 Button to navigate back to the Budget Tracker form -->
+
+    <div class="nav-links">
+      <a href="BudgetTracker.html"><button type="button">Back to Form</button></a>
+      <a href="Home.html"><button type="button">Manage Finances</button></a>
+    </div>
   </div>
 
   <script>
-    fetch('/api/displaybudget')
-      .then(response => {
+    const tbody = document.getElementById('history');
+    const statusMessage = document.getElementById('statusMessage');
+
+    function setStatus(text, isError = false) {
+      statusMessage.textContent = text;
+      statusMessage.style.color = isError ? '#ff6b6b' : '#4ade80';
+    }
+
+    function formatPeso(value) {
+      const num = Number(value);
+      return Number.isFinite(num)
+        ? `₱${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : String(value);
+    }
+
+    function renderViewRow(row) {
+      const tr = document.createElement('tr');
+
+      const idCell = document.createElement('td');
+      idCell.textContent = row.id;
+
+      const dayCell = document.createElement('td');
+      dayCell.textContent = formatPeso(row.perday);
+
+      const weekCell = document.createElement('td');
+      weekCell.textContent = formatPeso(row.perweek);
+
+      const monthCell = document.createElement('td');
+      monthCell.textContent = formatPeso(row.permonth);
+
+      const actionCell = document.createElement('td');
+      const group = document.createElement('div');
+      group.className = 'action-group';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'action-btn';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => {
+        tr.replaceWith(renderEditRow(row));
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'action-btn delete-btn';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', async () => {
+        if (!confirm(`Delete budget record #${row.id}?`)) return;
+        try {
+          const res = await fetch(`/api/budgets?id=${encodeURIComponent(row.id)}`, {
+            method: 'DELETE',
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(data.error || 'Failed to delete budget.', true);
+            return;
+          }
+          setStatus(data.message || 'Budget deleted.');
+          await loadBudgets();
+        } catch (err) {
+          console.error(err);
+          setStatus('Network error while deleting budget.', true);
+        }
+      });
+
+      group.appendChild(editBtn);
+      group.appendChild(deleteBtn);
+      actionCell.appendChild(group);
+
+      tr.appendChild(idCell);
+      tr.appendChild(dayCell);
+      tr.appendChild(weekCell);
+      tr.appendChild(monthCell);
+      tr.appendChild(actionCell);
+      return tr;
+    }
+
+    function renderEditRow(row) {
+      const tr = document.createElement('tr');
+
+      const idCell = document.createElement('td');
+      idCell.textContent = row.id;
+
+      const dayInput = document.createElement('input');
+      dayInput.type = 'number';
+      dayInput.step = '0.01';
+      dayInput.min = '0';
+      dayInput.className = 'inline-input';
+      dayInput.value = Number(row.perday).toFixed(2);
+
+      const weekInput = document.createElement('input');
+      weekInput.type = 'number';
+      weekInput.step = '0.01';
+      weekInput.min = '0';
+      weekInput.className = 'inline-input';
+      weekInput.value = Number(row.perweek).toFixed(2);
+
+      const monthInput = document.createElement('input');
+      monthInput.type = 'number';
+      monthInput.step = '0.01';
+      monthInput.min = '0';
+      monthInput.className = 'inline-input';
+      monthInput.value = Number(row.permonth).toFixed(2);
+
+      const dayCell = document.createElement('td');
+      dayCell.appendChild(dayInput);
+
+      const weekCell = document.createElement('td');
+      weekCell.appendChild(weekInput);
+
+      const monthCell = document.createElement('td');
+      monthCell.appendChild(monthInput);
+
+      const actionCell = document.createElement('td');
+      const group = document.createElement('div');
+      group.className = 'action-group';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'action-btn save-btn';
+      saveBtn.textContent = 'Save';
+      saveBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch(`/api/budgets?id=${encodeURIComponent(row.id)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              perday: dayInput.value,
+              perweek: weekInput.value,
+              permonth: monthInput.value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setStatus(data.error || 'Failed to update budget.', true);
+            return;
+          }
+          setStatus(data.message || 'Budget updated.');
+          await loadBudgets();
+        } catch (err) {
+          console.error(err);
+          setStatus('Network error while updating budget.', true);
+        }
+      });
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'action-btn';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', () => {
+        tr.replaceWith(renderViewRow(row));
+      });
+
+      group.appendChild(saveBtn);
+      group.appendChild(cancelBtn);
+      actionCell.appendChild(group);
+
+      tr.appendChild(idCell);
+      tr.appendChild(dayCell);
+      tr.appendChild(weekCell);
+      tr.appendChild(monthCell);
+      tr.appendChild(actionCell);
+      return tr;
+    }
+
+    async function loadBudgets() {
+      try {
+        const response = await fetch('/api/budgets');
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        return response.text();
-      })
-      .then(data => {
-        document.getElementById('history').innerHTML = data;
-      })
-      .catch(error => {
-        console.error('Error fetching data:', error);
-        document.getElementById('history').innerHTML =
-          "<tr><td colspan='4'>Failed to load budget history.</td></tr>";
-      });
+        const data = await response.json();
+        tbody.innerHTML = '';
+
+        if (!Array.isArray(data) || data.length === 0) {
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 5;
+          cell.textContent = 'No records found';
+          row.appendChild(cell);
+          tbody.appendChild(row);
+          return;
+        }
+
+        data.forEach(item => tbody.appendChild(renderViewRow(item)));
+      } catch (error) {
+        console.error('Error fetching budgets:', error);
+        tbody.innerHTML = "<tr><td colspan='5'>Failed to load budget history.</td></tr>";
+      }
+    }
+
+    loadBudgets();
   </script>
-</body> <!-- 🟡 End of the body section -->
-</html> <!-- 🟡 End of the HTML document -->
+</body>
+</html>

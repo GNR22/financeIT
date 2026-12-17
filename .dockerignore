@@ -4,4 +4,7 @@ node_modules
 .env.*
 !.env.example
 .vercel
+docker
+docker-compose.yml
+docs
 README.md

@@ -1,88 +1,126 @@
 /* Global Styles */
 * {
-  box-sizing: border-box; /* Ensures padding and border are included in the element's total width and height */
-  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif; /* Sets the font for the entire page */
-  color: rgb(238, 255, 0); /* Sets the default text color */
+  box-sizing: border-box;
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  color: rgb(238, 255, 0);
 }
 
 body {
+  background: black;
+  margin: 0;
+  padding: 20px;
 }
 
 /* Background Image */
 .bg-img {
-  background-image: url('../ASSETS/busi.jpg'); /* Applies a background image */
-  background-size: cover; /* Makes the background stretch to fill the container */
-  background-repeat: no-repeat; /* Prevents the background image from repeating */
-  background-position: center; /* Centers the background image */
+  background-image: url('../ASSETS/busi.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  min-height: 100vh;
 }
 
 /* Application Container */
 .app-container {
-  max-width: 800px; /* Sets a maximum width for the container */
-  background: transparent; /* Makes the container background transparent */
-  margin: auto; /* Centers the container horizontally */
-  padding: 20px; /* Adds padding inside the container */
-  border-radius: 10px; /* Rounds the corners of the container */
-  font-size: 20px;;
-  box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); /* Adds a subtle glow effect */
+  max-width: 960px;
+  background: rgba(0, 0, 0, 0.55);
+  margin: auto;
+  padding: 20px;
+  border-radius: 10px;
+  font-size: 20px;
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
 }
 
 /* Headings */
 h2 {
-  text-align: center; /* Centers the text */
-  font-size: 50px; /* Sets the font size */
-  margin-bottom: 20px; /* Adds spacing below the heading */
-  
+  text-align: center;
+  font-size: 50px;
+  margin-bottom: 10px;
+}
+
+#statusMessage {
+  text-align: center;
+  min-height: 24px;
+  font-size: 18px;
+  margin: 8px 0;
 }
 
 /* Table Styling */
 table {
-  font-size: 25px;
-  width: 80%; /* Makes the table take up the full width of its container */
-  border-collapse: collapse; /* Removes spacing between table cells */
-  margin: 20px; /* Adds spacing above the table */
+  font-size: 22px;
+  width: 100%;
   border-collapse: collapse;
+  margin: 15px auto;
   text-align: center;
 }
 
 th, td {
-  padding: 10px; /* Adds padding inside table cells */
-  text-align: center; /* Centers the text inside table cells */
-  border: none; /* Removes the solid border */
- 
+  padding: 12px 10px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 th {
-  background-color: transparent; /* Keeps the background of table headers transparent */
- 
-}
-
-tr:nth-child(even) {
-  
-}
-
-td {
+  background-color: transparent;
 }
 
 /* Buttons */
+.nav-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
 button, .nav-button {
-  height: 60px; /* Sets the height of the button */
-  padding: 10px 20px; /* Adds padding inside the button */
-  background-color: transparent; /* Makes the background transparent */
-  border: none; /* Removes the solid border */
-  font-size: 30px; /* Sets the font size of the button text */
-  border-radius: 5px; /* Rounds the corners of the button */
-  cursor: pointer; /* Changes the cursor to a pointer when hovering */
-  display: block; /* Ensures the button behaves like a block element */
-  margin: 20px auto; /* Centers the button horizontally and adds spacing */
-  width: 300px; /* Sets a fixed width for the button */
-  text-align: center; /* Centers the text inside the button */
-  text-decoration: none; /* Removes the underline from anchor elements */
- 
+  padding: 12px 20px;
+  background-color: transparent;
+  border: 1px solid rgba(238, 255, 0, 0.4);
+  font-size: 24px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
 }
 
 button:hover, .nav-button:hover {
-  background-color: rgb(28, 27, 27); /* Changes the background color when hovering */
-  
-  
+  background-color: rgb(28, 27, 27);
+}
+
+.action-group {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.action-btn {
+  padding: 6px 12px;
+  font-size: 16px;
+}
+
+.save-btn {
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+.delete-btn {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
+}
+
+.inline-input {
+  width: 160px;
+  padding: 6px;
+  font-size: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgb(238, 255, 0);
+  border-radius: 4px;
+  color: rgb(238, 255, 0);
+  text-align: center;
+}
+
+.price-input {
+  width: 100px;
 }
